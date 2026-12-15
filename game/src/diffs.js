@@ -169,19 +169,45 @@ function findAddSpot(sceneB, rng, chosenCenters, minDist = 70) {
   return null;
 }
 
+// Consecutive finds with no wrong click build a streak: x1 base, x2 from the
+// 3rd find in a row, x3 from the 5th.
+export function streakMultiplier(streak) {
+  return streak >= 5 ? 3 : streak >= 3 ? 2 : 1;
+}
+
 export function planDifferences(scene, rng, count) {
+  // High counts (13/15) can crowd a greedy pass into a corner, so retry with
+  // fresh candidate orderings (same rng stream: still fully deterministic)
+  // and keep the fullest placement.
+  let best = null;
+  for (let attempt = 0; attempt < 16; attempt++) {
+    const result = attemptPlacement(scene, rng, count, attempt);
+    if (!best || result.diffs.length > best.diffs.length) best = result;
+    if (result.diffs.length >= count) return result;
+  }
+  return best;
+}
+
+function attemptPlacement(scene, rng, count, attempt) {
   const sceneB = JSON.parse(JSON.stringify(scene));
   const diffs = [];
   const chosenCenters = [];
   const usedTypes = new Set();
   const usedEls = new Set();
 
-  const candidates = shuffle(rng, sceneB.elements.filter(
+  let candidates = sceneB.elements.filter(
     (e) => !BACKGROUND_KINDS.has(e.kind) && inMargins(elementCenter(e))
-  ));
-  // Prefer larger elements as targets (stable sort keeps the shuffled order
-  // among equals); spacing and variety rules below are unchanged.
-  candidates.sort((a, b) => b.s - a.s);
+  );
+  if (attempt === 0) {
+    // Prefer larger elements as targets (stable sort keeps shuffled order
+    // among equals); spacing and variety rules below are unchanged.
+    candidates = shuffle(rng, candidates);
+    candidates.sort((a, b) => b.s - a.s);
+  } else if (attempt === 1) {
+    candidates.sort((a, b) => b.s - a.s);
+  } else {
+    candidates = shuffle(rng, candidates);
+  }
 
   function tryCandidate(el, minDist) {
     if (usedEls.has(el)) return false;

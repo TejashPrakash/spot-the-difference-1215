@@ -5,16 +5,19 @@
 
 import { mulberry32 } from "./rng.js";
 import { THEMES, buildScene, drawScene } from "./scenes.js";
-import { planDifferences, clickHitsDiff } from "./diffs.js";
+import { planDifferences, clickHitsDiff, streakMultiplier } from "./diffs.js";
 import { ensureAudio, setMuted, isMuted, playClick, playFind, playWrong, playWin, playLose, playClear, playTick, playHint } from "./sound.js";
 import { parseShot } from "./shots.js";
 
-const THEME_KEYS = ["harbor", "garden", "workshop"];
-const PILL_SHORT = ["HARBOR", "GARDEN", "WORKSHOP"];
+const THEME_KEYS = ["harbor", "garden", "workshop", "skyPier", "mountain", "neon"];
+const PILL_SHORT = ["HARBOR", "GARDEN", "WORKSHOP", "SKY PIER", "MOUNTAIN", "NEON"];
 const ROUNDS = [
   { seed: 11, count: 5, time: 90 },
   { seed: 23, count: 7, time: 75 },
   { seed: 37, count: 9, time: 60 },
+  { seed: 41, count: 11, time: 60 },
+  { seed: 53, count: 13, time: 75 },
+  { seed: 67, count: 15, time: 90 },
 ];
 const BEST_KEY = "spotDiffBest";
 
@@ -26,6 +29,7 @@ const el = {
   timerLabel: document.getElementById("timerLabel"),
   timeBar: document.getElementById("timeBar"),
   foundCount: document.getElementById("foundCount"),
+  streakPill: document.getElementById("streakPill"),
   foundBar: document.getElementById("foundBar"),
   scoreVal: document.getElementById("scoreVal"),
   hintBtn: document.getElementById("hintBtn"),
@@ -51,6 +55,9 @@ const state = {
   timeLeft: 90,
   deadline: 0,
   hintsLeft: 3,
+  streak: 0,
+  roundStartScore: 0,
+  ledger: [],
   mode: "play", // play | clear | done | timeup
   frozen: false, // shot mode: countdown frozen
   rings: [], // transient expanding rings {x,y,t0,life}
@@ -99,6 +106,9 @@ function updateHud() {
   el.timeBar.style.width = `${Math.max(0, Math.min(100, (state.timeLeft / ROUNDS[state.round].time) * 100))}%`;
   el.timeBar.classList.toggle("low", low);
   el.foundCount.textContent = `${total - state.found.size} LEFT`;
+  const mult = streakMultiplier(state.streak);
+  el.streakPill.classList.toggle("hidden", mult <= 1);
+  if (mult > 1) el.streakPill.textContent = `STREAK x${mult}`;
   el.foundBar.style.width = `${total ? (state.found.size / total) * 100 : 0}%`;
   el.scoreVal.textContent = state.score.toLocaleString("en-US");
   el.hintLeft.textContent = state.hintsLeft;
@@ -260,7 +270,8 @@ function markFound(i, { silent = false } = {}) {
   const diff = state.diffs[i];
   if (!diff || state.found.has(i)) return;
   state.found.add(i);
-  state.score += 100;
+  state.streak += 1;
+  state.score += 100 * streakMultiplier(state.streak);
   if (state.hintIndex === i) state.hintIndex = -1;
   if (!silent) {
     spawnRing(diff.x, diff.y);
@@ -275,9 +286,25 @@ function markFound(i, { silent = false } = {}) {
   if (!silent && remaining === 0) roundClear();
 }
 
+function ledgerText(bestOverride = null) {
+  const lines = state.ledger
+    .filter(Boolean)
+    .map((e) => `${e.name} — ${e.found}/${e.total} · ${fmtTime(e.timeLeft)} left · +${e.points.toLocaleString("en-US")}`);
+  const best = bestOverride ?? bestScore();
+  lines.push(`TOTAL ${state.score.toLocaleString("en-US")} · Best ${best.toLocaleString("en-US")}`);
+  return lines.join("\n");
+}
+
 function roundClear({ silent = false } = {}) {
   const bonus = Math.round(state.timeLeft) * 5;
   state.score += bonus;
+  state.ledger[state.round] = {
+    name: THEMES[THEME_KEYS[state.round]].name,
+    found: state.found.size,
+    total: state.diffs.length,
+    timeLeft: state.timeLeft,
+    points: state.score - state.roundStartScore,
+  };
   saveBest();
   const last = state.round >= ROUNDS.length - 1;
   if (!silent) {
@@ -301,7 +328,7 @@ function showFinal() {
   spawnConfetti();
   showBanner(
     "You spotted every difference!",
-    `Score ${state.score.toLocaleString("en-US")} · Best ${bestScore().toLocaleString("en-US")}`,
+    ledgerText(),
     "Play again",
     () => restartAll()
   );
@@ -331,6 +358,8 @@ function startRound(i, seedOverride = null) {
   state.sceneB = sceneB;
   state.diffs = diffs;
   state.found = new Set();
+  state.streak = 0;
+  state.roundStartScore = state.score;
   state.timeLeft = cfg.time;
   state.deadline = performance.now() + cfg.time * 1000;
   state.hintsLeft = 3;
@@ -390,10 +419,11 @@ function onCanvasClick(evt, side) {
     markFound(bestIdx);
     return;
   }
-  // Miss: -3 seconds, -25 score, red X on the clicked panel.
+  // Miss: -3 seconds, -25 score, streak lost, red X on the clicked panel.
   state.timeLeft = Math.max(0, state.timeLeft - 3);
   state.deadline -= 3000;
   state.score = Math.max(0, state.score - 25);
+  state.streak = 0;
   state.wrongMarks.push({ x, y, side, t0: performance.now(), life: 550 });
   playWrong();
   el.stage.classList.remove("shake");
@@ -437,10 +467,12 @@ function applyShot(mode) {
   if (mode === "start") {
     setMessage("Five things changed between the two scenes. Click one in either picture.");
   } else if (mode === "play") {
-    mark(2);
-    state.timeLeft = 63;
-    state.deadline = performance.now() + 63 * 1000;
-    setMessage(`✓ ${state.diffs[1].label} — ${state.diffs.length - 2} to go`);
+    startRound(3);
+    state.score = 0;
+    mark(8);
+    state.timeLeft = 41;
+    state.deadline = performance.now() + 41 * 1000;
+    setMessage(`✓ ${state.diffs[7].label} — ${state.diffs.length - 8} to go`);
   } else if (mode === "hint") {
     startRound(2);
     state.score = 0;
@@ -450,10 +482,12 @@ function applyShot(mode) {
     showHintPulse(firstUnfound(), Infinity);
     setMessage("A hint rings the spot in cyan — click inside it.");
   } else if (mode === "late") {
-    mark(state.diffs.length - 2);
-    state.timeLeft = 7;
-    state.deadline = performance.now() + 7 * 1000;
-    setMessage(`✓ ${state.diffs[state.diffs.length - 3].label} — 2 to go`);
+    startRound(5);
+    state.score = 0;
+    mark(13);
+    state.timeLeft = 9;
+    state.deadline = performance.now() + 9 * 1000;
+    setMessage(`✓ ${state.diffs[12].label} — 2 to go`);
   } else if (mode === "garden") {
     startRound(1);
     state.score = 0;
@@ -466,16 +500,22 @@ function applyShot(mode) {
     state.timeLeft = 34;
     roundClear({ silent: true });
   } else if (mode === "done") {
-    startRound(2);
-    // Staged score/best are constants so the shot reads the same on every
-    // load (and never overwrites the player's stored best).
-    state.score = 2100;
+    startRound(5);
+    // Staged ledger/score/best are constants so the shot reads the same on
+    // every load (and never overwrites the player's stored best).
+    const stagedPoints = [820, 1045, 1260, 1430, 1615, 1780];
+    const stagedLeft = [48, 37, 52, 31, 44, 58];
+    state.ledger = THEME_KEYS.map((k, i) => ({
+      name: THEMES[k].name, found: ROUNDS[i].count, total: ROUNDS[i].count,
+      timeLeft: stagedLeft[i], points: stagedPoints[i],
+    }));
+    state.score = stagedPoints.reduce((a, b) => a + b, 0);
     for (let i = 0; i < state.diffs.length; i++) state.found.add(i);
     state.timeLeft = 52;
     state.mode = "done";
     showBanner(
       "You spotted every difference!",
-      `Score ${state.score.toLocaleString("en-US")} · Best 1,450`,
+      ledgerText(state.score - 650),
       "Play again",
       () => restartAll()
     );

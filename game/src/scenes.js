@@ -12,11 +12,17 @@ export const THEMES = {
   harbor:   { name: "Harbor Market",    skyTop: "#79c7f2", skyBottom: "#dff3ff", ground: "#d9b77c", groundY: 615 },
   garden:   { name: "Garden Festival",  skyTop: "#5a4a8a", skyBottom: "#f2a65a", ground: "#5f9e4d", groundY: 550 },
   workshop: { name: "Night Workshop",   skyTop: "#101a33", skyBottom: "#54679c", ground: "#767b9c", groundY: 615 },
+  skyPier:  { name: "Sky Pier Sunset",  skyTop: "#5a5aa8", skyBottom: "#ffb26b", ground: "#9a6a44", groundY: 640 },
+  mountain: { name: "Mountain Village", skyTop: "#6aa8e8", skyBottom: "#dff0ff", ground: "#7fae5a", groundY: 600 },
+  neon:     { name: "Neon Rain Street", skyTop: "#0d0d26", skyBottom: "#3a2160", ground: "#454a68", groundY: 620 },
 };
 
 const HARBOR_COLORS = ["#e4572e", "#f2a03d", "#2e8b57", "#457b9d", "#c33c5e", "#7a5c2e"];
 const GARDEN_COLORS = ["#ff5d8f", "#ffb84d", "#7bd389", "#5bc0eb", "#c77dff", "#ff8f3d"];
 const NIGHT_COLORS = ["#ffd166", "#ef476f", "#06d6a0", "#118ab2", "#f78c6b"];
+const PIER_COLORS = ["#ff8f3d", "#ff5d8f", "#ffd166", "#5bc0eb", "#7bd389", "#c77dff"];
+const MOUNTAIN_COLORS = ["#e4572e", "#f2a03d", "#2e8b57", "#457b9d", "#c33c5e", "#f5b942"];
+const NEON_COLORS = ["#ff4fd8", "#37e0ff", "#ffe93f", "#06d6a0", "#ff8f3d", "#c77dff"];
 
 // Click-center of an element: sky/air kinds sit at their y, ground kinds are
 // lifted toward their visual mass (approx y-30*s, tuned per kind so the ring
@@ -155,12 +161,141 @@ function workshopElements(rng, gy) {
   return out;
 }
 
+function skyPierElements(rng, gy) {
+  const C = () => pick(rng, PIER_COLORS);
+  const out = [];
+  const add = (kind, x, y, o = {}) => out.push({
+    kind, x: x + (o.noJitter ? 0 : randRange(rng, -16, 16)), y: y + (o.noJitter ? 0 : randRange(rng, -8, 8)),
+    s: (o.s ?? 2) * (BIG[kind] ?? 1), color: o.color ?? C(), color2: o.color2 ?? "#ffffff",
+    flip: o.flip ?? 1, lit: o.lit ?? false, n: o.n ?? 3, seed: randInt(rng, 1, 1e9),
+  });
+  add("sun", 170, 300, { s: 2.6, color: "#ffd166", noJitter: true });
+  add("cloud", 420, 110, { s: 2.5, color: "#ffd9c0", noJitter: true });
+  add("cloud", 700, 85, { s: 2.1, color: "#ffe3d0", noJitter: true });
+  add("cloud", 950, 170, { s: 1.9, color: "#ffd9c0", noJitter: true });
+  add("bird", 300, 180, { s: 1.8, color: "#4a3550" });
+  add("bird", 520, 150, { s: 1.5, color: "#4a3550" });
+  add("bird", 830, 140, { s: 1.7, color: "#4a3550" });
+  add("bunting", 560, 150, { s: 2.6, color: "#ff5d8f", color2: "#ffffff", noJitter: true });
+  add("balloon", 430, 250, { s: 1.9, color2: "#ffffff" });
+  add("kite", 720, 210, { s: 1.9, color2: "#ffffff" });
+  add("kite", 980, 320, { s: 1.7, color2: "#ffffff" });
+  add("lantern", 350, 340, { s: 1.9, lit: true });
+  add("lantern", 820, 330, { s: 1.8, lit: true });
+  add("sea", 560, gy - 180, { color: "#2e7fa8", noJitter: true });
+  add("skyline", 560, gy - 178, { color: "#8a7aa8", noJitter: true });
+  add("boat", 210, gy - 85, { s: 2.1, color2: "#ffffff" });
+  add("boat", 540, gy - 60, { s: 1.9, flip: -1, color2: "#ffd166" });
+  add("boat", 890, gy - 92, { s: 1.8, color: "#c2503c", color2: "#ffd166", flip: -1 });
+  add("stall", 265, gy + 158, { s: 2.3, color2: "#ffffff" });
+  add("stall", 665, gy + 168, { s: 2.1, flip: -1, color2: "#ffffff" });
+  add("sign", 455, gy + 140, { s: 2, color2: "#3a2c1c", lit: true });
+  add("lamp", 110, gy + 178, { s: 2, color: "#ffd166", lit: true, noJitter: true });
+  add("lamp", 1025, gy + 182, { s: 1.9, color: "#ffd166", lit: true, noJitter: true });
+  add("crateStack", 480, gy + 175, { s: 2, color: "#8a5a33", n: 3 });
+  add("crateStack", 975, gy + 165, { s: 1.9, color: "#8a5a33", n: 2 });
+  add("barrel", 390, gy + 170, { s: 2, n: 1 });
+  add("barrel", 845, gy + 162, { s: 1.9, n: 2 });
+  add("bush", 95, gy + 140, { s: 2, color: "#4d7c47" });
+  add("bush", 770, gy + 150, { s: 1.9, color: "#3f7d3a" });
+  add("person", 545, gy + 188, { s: 2.1, color2: C() });
+  add("person", 735, gy + 194, { s: 1.95, flip: -1, color2: C() });
+  add("cat", 345, gy + 168, { s: 2, color: "#3a3f4a" });
+  add("flowers", 600, gy + 158, { s: 2, n: 8 });
+  return out;
+}
+
+function mountainElements(rng, gy) {
+  const C = () => pick(rng, MOUNTAIN_COLORS);
+  const out = [];
+  const add = (kind, x, y, o = {}) => out.push({
+    kind, x: x + (o.noJitter ? 0 : randRange(rng, -16, 16)), y: y + (o.noJitter ? 0 : randRange(rng, -8, 8)),
+    s: (o.s ?? 2) * (BIG[kind] ?? 1), color: o.color ?? C(), color2: o.color2 ?? "#ffffff",
+    flip: o.flip ?? 1, lit: o.lit ?? false, n: o.n ?? 3, seed: randInt(rng, 1, 1e9),
+  });
+  add("sun", 955, 125, { s: 2.2, color: "#ffd94d", noJitter: true });
+  add("cloud", 240, 105, { s: 2.5, color: "#ffffff", noJitter: true });
+  add("cloud", 560, 80, { s: 2, color: "#ffffff", noJitter: true });
+  add("cloud", 800, 160, { s: 1.9, color: "#ffffff", noJitter: true });
+  add("bird", 330, 175, { s: 1.8, color: "#33404f" });
+  add("bird", 500, 140, { s: 1.5, color: "#33404f" });
+  add("bird", 700, 120, { s: 1.7, color: "#33404f" });
+  add("hill", 255, gy - 32, { s: 3.4, color: "#5d9151", noJitter: true });
+  add("hill", 855, gy - 18, { s: 3.0, color: "#4d7c47", noJitter: true });
+  add("bunting", 560, 160, { s: 2.6, color: "#2e8b57", color2: "#ffffff", noJitter: true });
+  add("balloon", 300, 285, { s: 1.9, color2: "#ffffff" });
+  add("kite", 660, 235, { s: 1.9, color2: "#ffffff" });
+  add("tree", 145, gy + 125, { s: 2.4, color: "#3f7d3a", color2: "#ffb84d", n: 5 });
+  add("tree", 435, gy + 100, { s: 2.1, color: "#4c8a42", color2: "#ff8fab", n: 6 });
+  add("tree", 705, gy + 135, { s: 2.3, color: "#3f7d3a", color2: "#ffb84d", n: 4, flip: -1 });
+  add("tree", 1015, gy + 110, { s: 2.2, color: "#356b31", color2: "#f5b942", n: 5 });
+  add("house", 260, gy + 62, { s: 2.3, color: "#8a6a5a", color2: "#4a3550", lit: true, n: 3 });
+  add("house", 565, gy + 75, { s: 2.5, color: "#6a7a8f", color2: "#33404f", lit: false, n: 4 });
+  add("house", 875, gy + 65, { s: 2.2, color: "#7a5c6a", color2: "#453627", lit: true, n: 3 });
+  add("lamp", 95, gy + 170, { s: 2, color: "#ffd166", lit: true, noJitter: true });
+  add("lamp", 1025, gy + 175, { s: 1.9, color: "#ffd166", lit: true, noJitter: true });
+  add("sign", 470, gy + 140, { s: 2, color2: "#33404f", lit: false });
+  add("bush", 300, gy + 185, { s: 2, color: "#3f7d3a" });
+  add("bush", 650, gy + 200, { s: 1.9, color: "#356b31" });
+  add("bush", 985, gy + 195, { s: 2, color: "#3f7d3a" });
+  add("flowers", 210, gy + 200, { s: 2, n: 8 });
+  add("flowers", 560, gy + 195, { s: 2, n: 9 });
+  add("flowers", 880, gy + 205, { s: 1.9, n: 7 });
+  add("person", 385, gy + 200, { s: 2, color2: C() });
+  add("person", 760, gy + 205, { s: 1.9, flip: -1, color2: C() });
+  add("cat", 615, gy + 205, { s: 2, color: "#5a4632", flip: -1 });
+  add("barrel", 505, gy + 205, { s: 2, n: 2 });
+  add("crateStack", 935, gy + 198, { s: 2, color: "#8a5a33", n: 3 });
+  return out;
+}
+
+function neonElements(rng, gy) {
+  const C = () => pick(rng, NEON_COLORS);
+  const out = [];
+  const add = (kind, x, y, o = {}) => out.push({
+    kind, x: x + (o.noJitter ? 0 : randRange(rng, -14, 14)), y: y + (o.noJitter ? 0 : randRange(rng, -6, 6)),
+    s: (o.s ?? 2) * (BIG[kind] ?? 1), color: o.color ?? C(), color2: o.color2 ?? "#ffffff",
+    flip: o.flip ?? 1, lit: o.lit ?? false, n: o.n ?? 3, seed: randInt(rng, 1, 1e9),
+  });
+  add("stars", 560, 0, { color: "#dfe9ff", noJitter: true });
+  add("moon", 155, 115, { s: 2, color: "#f4ead2", noJitter: true });
+  add("cloud", 620, 95, { s: 2.2, color: "#1e1e3e", noJitter: true });
+  add("bird", 420, 175, { s: 1.7, color: "#0a0a18" });
+  add("skyline", 560, gy - 100, { color: "#14142c", noJitter: true });
+  add("house", 185, gy + 42, { s: 2.3, color: "#3a3350", color2: "#241f38", lit: true, n: 3 });
+  add("house", 455, gy + 55, { s: 2.5, color: "#2f3a55", color2: "#1c2438", lit: false, n: 4 });
+  add("house", 735, gy + 45, { s: 2.2, color: "#46304a", color2: "#2c1e33", lit: true, n: 3 });
+  add("gearSign", 1005, gy + 65, { s: 2.2, color: "#241f3a", color2: "#37e0ff", lit: true });
+  add("sign", 305, gy + 148, { s: 2, color: "#ff4fd8", color2: "#2a0a24", lit: true });
+  add("sign", 625, gy + 158, { s: 1.95, color: "#37e0ff", color2: "#0a2432", lit: true });
+  add("sign", 905, gy + 140, { s: 1.9, color: "#ffe93f", color2: "#2c280a", lit: false });
+  add("lantern", 255, 305, { s: 1.9, color: "#ff5da2", lit: true });
+  add("lantern", 565, 262, { s: 1.7, color: "#ffb84d", lit: true });
+  add("lantern", 880, 318, { s: 1.8, color: "#37e0ff", lit: true });
+  add("lamp", 115, gy + 180, { s: 2, color: "#ffd166", lit: true, noJitter: true });
+  add("lamp", 1028, gy + 185, { s: 1.9, color: "#ffd166", lit: true, noJitter: true });
+  add("crateStack", 215, gy + 188, { s: 2, color: "#5a4a3a", n: 3 });
+  add("crateStack", 655, gy + 195, { s: 1.9, color: "#5a4a3a", n: 2 });
+  add("barrel", 520, gy + 185, { s: 2, color: "#37e0ff", n: 2 });
+  add("barrel", 850, gy + 192, { s: 1.9, color: "#ff4fd8", n: 1 });
+  add("person", 385, gy + 195, { s: 2, color2: "#14142c" });
+  add("person", 745, gy + 200, { s: 1.9, flip: -1, color2: "#14142c" });
+  add("cat", 495, gy + 180, { s: 2, color: "#1c1f26" });
+  add("cat", 968, gy + 175, { s: 1.9, color: "#2c2f38", flip: -1 });
+  add("bush", 95, gy + 150, { s: 1.9, color: "#24403a" });
+  add("flowers", 640, gy + 170, { s: 1.9, color: "#ff4fd8", n: 6 });
+  return out;
+}
+
 export function buildScene(rng, themeKey) {
   const theme = THEMES[themeKey] ?? THEMES.harbor;
   const key = THEMES[themeKey] ? themeKey : "harbor";
   const elements = key === "harbor" ? harborElements(rng, theme.groundY)
     : key === "garden" ? gardenElements(rng, theme.groundY)
-    : workshopElements(rng, theme.groundY);
+    : key === "workshop" ? workshopElements(rng, theme.groundY)
+    : key === "skyPier" ? skyPierElements(rng, theme.groundY)
+    : key === "mountain" ? mountainElements(rng, theme.groundY)
+    : neonElements(rng, theme.groundY);
   return { theme: key, skyTop: theme.skyTop, skyBottom: theme.skyBottom, ground: theme.ground, groundY: theme.groundY, elements };
 }
 
@@ -172,7 +307,7 @@ export function drawScene(ctx, scene) {
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   ctx.fillStyle = scene.ground;
   ctx.fillRect(0, scene.groundY, VIEW_W, VIEW_H - scene.groundY);
-  if (scene.theme === "workshop") {
+  if (scene.theme === "workshop" || scene.theme === "neon") {
     ctx.fillStyle = "rgba(255,255,255,0.08)";
     ctx.fillRect(0, scene.groundY, VIEW_W, 6);
   }
