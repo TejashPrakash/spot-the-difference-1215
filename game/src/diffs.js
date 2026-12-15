@@ -16,7 +16,7 @@ const REMOVE_KINDS = new Set(["bird", "balloon", "kite", "cat", "flowers", "lant
 const FLIP_KINDS = new Set(["boat", "cat", "person", "tree", "stall", "kite"]);
 const COUNT_KINDS = new Set(["crateStack", "barrel", "flowers"]);
 const LIGHTS_KINDS = new Set(["lamp", "sign", "gearSign"]);
-const ADD_KINDS = ["bird", "balloon", "flowers", "cat", "barrel", "lantern", "bush"];
+const ADD_KINDS = ["bird", "balloon", "kite", "flowers", "cat", "barrel", "lantern", "bush"];
 
 const KIND_NAMES = {
   sun: "the sun", moon: "the moon", cloud: "the cloud", hill: "the hill",
@@ -61,13 +61,14 @@ function shuffle(rng, arr) {
 
 function allowedTypes(el) {
   const types = [];
+  const large = el.s >= 2.0; // flip/count/lights only read on large elements
   if (el.color) types.push("recolor");
   if (MOVE_KINDS.has(el.kind)) types.push("move");
   if (RESIZE_KINDS.has(el.kind)) types.push("resize");
   if (REMOVE_KINDS.has(el.kind)) types.push("remove");
-  if (FLIP_KINDS.has(el.kind)) types.push("flip");
-  if (COUNT_KINDS.has(el.kind)) types.push("count");
-  if (LIGHTS_KINDS.has(el.kind)) types.push("lights");
+  if (FLIP_KINDS.has(el.kind) && large) types.push("flip");
+  if (COUNT_KINDS.has(el.kind) && large) types.push("count");
+  if (LIGHTS_KINDS.has(el.kind) && large) types.push("lights");
   types.push("add");
   return types;
 }
@@ -91,23 +92,23 @@ function mutate(el, type, rng, chosenCenters) {
       return elementCenter(el);
     }
     case "move": {
-      for (let tries = 0; tries < 12; tries++) {
+      for (let tries = 0; tries < 24; tries++) {
         const angle = rng() * Math.PI * 2;
-        const d = randRange(rng, 45, 90);
+        const d = randRange(rng, 80, 140);
         const nx = Math.min(1060, Math.max(60, el.x + Math.cos(angle) * d));
         const ny = Math.min(800, Math.max(70, el.y + Math.sin(angle) * d));
         const probe = { ...el, x: nx, y: ny };
         const c = elementCenter(probe);
         if (!inMargins(c)) continue;
-        if (chosenCenters.some((o) => dist(o, c) < 50)) continue;
-        if (dist(oldCenter, c) < 40) continue;
+        if (chosenCenters.some((o) => dist(o, c) < 70)) continue;
+        if (dist(oldCenter, c) < 60) continue;
         el.x = nx; el.y = ny;
         return c;
       }
       return null;
     }
     case "resize": {
-      el.s = el.s * (rng() < 0.5 ? 0.65 : 1.4);
+      el.s = el.s * (rng() < 0.5 ? 0.55 : 1.55);
       const c = elementCenter(el);
       return inMargins(c) ? c : oldCenter;
     }
@@ -140,18 +141,18 @@ function mutate(el, type, rng, chosenCenters) {
   }
 }
 
-function findAddSpot(sceneB, rng, chosenCenters) {
+function findAddSpot(sceneB, rng, chosenCenters, minDist = 70) {
   const kind = pick(rng, ADD_KINDS);
   const existing = sceneB.elements.map((e) => elementCenter(e));
   for (let tries = 0; tries < 50; tries++) {
-    const skyKind = kind === "bird" || kind === "balloon" || kind === "lantern";
+    const skyKind = kind === "bird" || kind === "balloon" || kind === "kite" || kind === "lantern";
     const x = randRange(rng, 90, 1030);
     const y = skyKind ? randRange(rng, 90, 330) : randRange(rng, 680, 800);
     const probe = { kind, x, y, s: kind === "flowers" ? 2.8 : 1.9 };
     const c = elementCenter(probe);
     if (!inMargins(c)) continue;
     if (existing.some((o) => dist(o, c) < 65)) continue;
-    if (chosenCenters.some((o) => dist(o, c) < 70)) continue;
+    if (chosenCenters.some((o) => dist(o, c) < minDist)) continue;
     const palette = kind === "flowers" ? ["#ff5d8f", "#ffd166", "#ef476f"]
       : kind === "bush" ? ["#3f7d3a", "#5d9151"]
       : kind === "cat" ? ["#3a3f4a", "#5a4632", "#23262f"]
@@ -159,7 +160,7 @@ function findAddSpot(sceneB, rng, chosenCenters) {
       : kind === "barrel" ? ["#b07d45", "#7a5c3e"]
       : ["#e4572e", "#5bc0eb", "#ff5d8f"];
     return {
-      kind, x, y, s: randRange(rng, 1.7, 2.1) * (kind === "bird" || kind === "balloon" || kind === "cat" || kind === "flowers" ? 1.5 : 1), color: pick(rng, palette),
+      kind, x, y, s: randRange(rng, 1.7, 2.1) * (kind === "bird" || kind === "balloon" || kind === "kite" || kind === "cat" || kind === "flowers" ? 1.5 : 1), color: pick(rng, palette),
       color2: "#ffffff", flip: rng() < 0.5 ? -1 : 1, lit: kind === "lantern",
       n: kind === "flowers" ? randInt(rng, 6, 9) : kind === "barrel" ? 1 : 3,
       seed: randInt(rng, 1, 1e9),
@@ -190,7 +191,7 @@ export function planDifferences(scene, rng, count) {
     const ordered = [...types.filter((t) => !usedTypes.has(t)), ...types.filter((t) => usedTypes.has(t))];
     for (const type of ordered) {
       if (type === "add") {
-        const extra = findAddSpot(sceneB, rng, chosenCenters);
+        const extra = findAddSpot(sceneB, rng, chosenCenters, minDist);
         if (!extra) continue;
         sceneB.elements.push(extra);
         const c = elementCenter(extra);
@@ -203,6 +204,8 @@ export function planDifferences(scene, rng, count) {
       const snapshot = { ...el };
       const c = mutate(el, type, rng, chosenCenters);
       if (!c) { Object.assign(el, snapshot); continue; }
+      // The mutated element's new centre must also respect the spacing floor.
+      if (chosenCenters.some((o) => dist(o, c) < 70)) { Object.assign(el, snapshot); continue; }
       if (type === "remove") {
         const idx = sceneB.elements.indexOf(el);
         if (idx >= 0) sceneB.elements.splice(idx, 1);
@@ -222,10 +225,10 @@ export function planDifferences(scene, rng, count) {
 
   for (const el of candidates) {
     if (diffs.length >= count) break;
-    tryCandidate(el, 70);
+    tryCandidate(el, 110);
   }
-  // Relax spacing if the scene could not supply enough spread-out spots.
-  for (const minDist of [40, 0]) {
+  // Relax spacing (floor 70px, never below) if the scene is crowded.
+  for (const minDist of [90, 70]) {
     if (diffs.length >= count) break;
     for (const el of candidates) {
       if (diffs.length >= count) break;

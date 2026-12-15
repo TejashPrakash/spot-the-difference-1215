@@ -11,7 +11,7 @@ export const VIEW_H = 840;
 export const THEMES = {
   harbor:   { name: "Harbor Market",    skyTop: "#79c7f2", skyBottom: "#dff3ff", ground: "#d9b77c", groundY: 615 },
   garden:   { name: "Garden Festival",  skyTop: "#5a4a8a", skyBottom: "#f2a65a", ground: "#5f9e4d", groundY: 550 },
-  workshop: { name: "Night Workshop",   skyTop: "#101a33", skyBottom: "#2b3a5e", ground: "#4a4f63", groundY: 615 },
+  workshop: { name: "Night Workshop",   skyTop: "#101a33", skyBottom: "#54679c", ground: "#767b9c", groundY: 615 },
 };
 
 const HARBOR_COLORS = ["#e4572e", "#f2a03d", "#2e8b57", "#457b9d", "#c33c5e", "#7a5c2e"];
@@ -176,7 +176,10 @@ export function drawScene(ctx, scene) {
     ctx.fillStyle = "rgba(255,255,255,0.08)";
     ctx.fillRect(0, scene.groundY, VIEW_W, 6);
   }
-  const sorted = scene.elements.slice().sort((a, b) => a.y - b.y);
+  // Kites fly in front of everything (never clipped by skyline houses).
+  const sorted = scene.elements.slice().sort(
+    (a, b) => (a.y + (a.kind === "kite" ? 10000 : 0)) - (b.y + (b.kind === "kite" ? 10000 : 0))
+  );
   for (const e of sorted) drawElement(ctx, e, scene);
 }
 

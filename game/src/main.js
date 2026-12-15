@@ -9,12 +9,12 @@ import { planDifferences, clickHitsDiff } from "./diffs.js";
 import { ensureAudio, setMuted, isMuted, playClick, playFind, playWrong, playWin, playLose, playClear, playTick, playHint } from "./sound.js";
 import { parseShot } from "./shots.js";
 
-const ROUND_TIME = 90;
 const THEME_KEYS = ["harbor", "garden", "workshop"];
+const PILL_SHORT = ["HARBOR", "GARDEN", "WORKSHOP"];
 const ROUNDS = [
-  { seed: 11, count: 5 },
-  { seed: 23, count: 7 },
-  { seed: 37, count: 9 },
+  { seed: 11, count: 5, time: 90 },
+  { seed: 23, count: 7, time: 75 },
+  { seed: 37, count: 9, time: 60 },
 ];
 const BEST_KEY = "spotDiffBest";
 
@@ -48,7 +48,7 @@ const state = {
   diffs: [],
   found: new Set(),
   score: 0,
-  timeLeft: ROUND_TIME,
+  timeLeft: 90,
   deadline: 0,
   hintsLeft: 3,
   mode: "play", // play | clear | done | timeup
@@ -86,8 +86,8 @@ function setMessage(text, bad = false) {
 }
 
 function buildPills() {
-  el.roundPills.innerHTML = THEME_KEYS
-    .map((k, i) => `<span class="pill">${i + 1}. ${THEMES[k].name}</span>`)
+  el.roundPills.innerHTML = ROUNDS
+    .map((r, i) => `<span class="pill">${i + 1}. ${PILL_SHORT[i]} · ${r.count} · ${r.time}s</span>`)
     .join("");
 }
 
@@ -96,7 +96,7 @@ function updateHud() {
   el.timerLabel.textContent = fmtTime(state.timeLeft);
   const low = state.timeLeft < 15;
   el.timerLabel.classList.toggle("low", low);
-  el.timeBar.style.width = `${Math.max(0, Math.min(100, (state.timeLeft / ROUND_TIME) * 100))}%`;
+  el.timeBar.style.width = `${Math.max(0, Math.min(100, (state.timeLeft / ROUNDS[state.round].time) * 100))}%`;
   el.timeBar.classList.toggle("low", low);
   el.foundCount.textContent = `${total - state.found.size} LEFT`;
   el.foundBar.style.width = `${total ? (state.found.size / total) * 100 : 0}%`;
@@ -152,21 +152,24 @@ function spawnConfetti() {
 
 function drawFoundMarker(ctx, x, y) {
   ctx.save();
-  // Thick gold ring with a thin dark edge so it reads on any scene colour.
-  ctx.strokeStyle = "rgba(20,14,2,0.9)"; ctx.lineWidth = 9;
-  ctx.beginPath(); ctx.arc(x, y, 32, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = "#f5b82e"; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.arc(x, y, 32, 0, Math.PI * 2); ctx.stroke();
-  // Green check badge (~34px across) at the ring's top-right.
-  const bx = x + 23, by = y - 23;
-  ctx.fillStyle = "rgba(20,14,2,0.9)";
-  ctx.beginPath(); ctx.arc(bx, by, 19, 0, Math.PI * 2); ctx.fill();
+  // Big gold ring (r46) with a dark edge and a mint inner ring, so it reads
+  // at contact-sheet size on any scene colour.
+  ctx.strokeStyle = "rgba(20,14,2,0.92)"; ctx.lineWidth = 12;
+  ctx.beginPath(); ctx.arc(x, y, 46, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = "#f5b82e"; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.arc(x, y, 46, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = "#7dffc4"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(x, y, 36, 0, Math.PI * 2); ctx.stroke();
+  // Green check badge (r26) at the ring's top-right.
+  const bx = x + 33, by = y - 33;
+  ctx.fillStyle = "rgba(20,14,2,0.92)";
+  ctx.beginPath(); ctx.arc(bx, by, 29, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = "#3cb85e";
-  ctx.beginPath(); ctx.arc(bx, by, 17, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(bx, by, 26, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 21px sans-serif";
+  ctx.font = "bold 30px sans-serif";
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText("✓", bx, by + 1);
+  ctx.fillText("✓", bx, by + 2);
   ctx.restore();
 }
 
@@ -183,8 +186,8 @@ function drawEffects(ctx, side, now) {
     const p = (now - r.t0) / r.life;
     ctx.save();
     ctx.globalAlpha = 1 - p * 0.7;
-    ctx.strokeStyle = "#f5b82e"; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.arc(r.x, r.y, 12 + 30 * p, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "#f5b82e"; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.arc(r.x, r.y, 14 + 38 * p, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   }
   for (const p of state.particles) {
@@ -230,12 +233,18 @@ function drawEffects(ctx, side, now) {
     const d = state.diffs[state.hintIndex];
     if (d) {
       const pulse = 0.5 + 0.5 * Math.sin(now / 150);
+      const r1 = 30 + pulse * 7, r2 = 46 + pulse * 9;
       ctx.save();
-      ctx.strokeStyle = "#f5b942"; ctx.lineWidth = 5;
-      ctx.globalAlpha = 0.6 + pulse * 0.4;
-      ctx.beginPath(); ctx.arc(d.x, d.y, 26 + pulse * 7, 0, Math.PI * 2); ctx.stroke();
-      ctx.globalAlpha = 0.35 + pulse * 0.3;
-      ctx.beginPath(); ctx.arc(d.x, d.y, 40 + pulse * 8, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([12, 8]);
+      ctx.lineDashOffset = -(now / 40) % 20;
+      ctx.strokeStyle = "rgba(8,18,20,0.92)"; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.arc(d.x, d.y, r1, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(d.x, d.y, r2, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "#39e6c8"; ctx.lineWidth = 5;
+      ctx.globalAlpha = 0.65 + pulse * 0.35;
+      ctx.beginPath(); ctx.arc(d.x, d.y, r1, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 0.4 + pulse * 0.3;
+      ctx.beginPath(); ctx.arc(d.x, d.y, r2, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
   }
@@ -312,18 +321,18 @@ function timeUp() {
   );
 }
 
-function startRound(i) {
+function startRound(i, seedOverride = null) {
   const cfg = ROUNDS[i];
   const themeKey = THEME_KEYS[i % THEME_KEYS.length];
   state.round = i;
-  const rng = mulberry32(cfg.seed * 1000 + i);
+  const rng = mulberry32((seedOverride ?? cfg.seed) * 1000 + i);
   state.sceneA = buildScene(rng, themeKey);
   const { sceneB, diffs } = planDifferences(state.sceneA, rng, cfg.count);
   state.sceneB = sceneB;
   state.diffs = diffs;
   state.found = new Set();
-  state.timeLeft = ROUND_TIME;
-  state.deadline = performance.now() + ROUND_TIME * 1000;
+  state.timeLeft = cfg.time;
+  state.deadline = performance.now() + cfg.time * 1000;
   state.hintsLeft = 3;
   state.mode = "play";
   state.frozen = false;
@@ -338,7 +347,9 @@ function startRound(i) {
 
 function restartAll() {
   state.score = 0;
-  startRound(0);
+  // Manual restart shuffles the seed; shot modes never come through here
+  // at boot, so their staged states stay on the fixed 11/23/37 seeds.
+  startRound(0, Math.floor(Math.random() * 1e9));
 }
 
 function showHintPulse(i, durationMs) {
@@ -354,7 +365,7 @@ function useHint() {
   state.score = Math.max(0, state.score - 30);
   showHintPulse(i, 1400);
   playHint();
-  setMessage("A hint rings the spot in amber — click inside it.");
+  setMessage("A hint rings the spot in cyan — click inside it.");
   updateHud();
 }
 
@@ -431,8 +442,13 @@ function applyShot(mode) {
     state.deadline = performance.now() + 63 * 1000;
     setMessage(`✓ ${state.diffs[1].label} — ${state.diffs.length - 2} to go`);
   } else if (mode === "hint") {
+    startRound(2);
+    state.score = 0;
+    mark(3);
+    state.timeLeft = 45;
+    state.deadline = performance.now() + 45 * 1000;
     showHintPulse(firstUnfound(), Infinity);
-    setMessage("A hint rings the spot in amber — click inside it.");
+    setMessage("A hint rings the spot in cyan — click inside it.");
   } else if (mode === "late") {
     mark(state.diffs.length - 2);
     state.timeLeft = 7;
@@ -451,14 +467,15 @@ function applyShot(mode) {
     roundClear({ silent: true });
   } else if (mode === "done") {
     startRound(2);
-    state.score = 2100 + bestScore();
+    // Staged score/best are constants so the shot reads the same on every
+    // load (and never overwrites the player's stored best).
+    state.score = 2100;
     for (let i = 0; i < state.diffs.length; i++) state.found.add(i);
     state.timeLeft = 52;
     state.mode = "done";
-    saveBest();
     showBanner(
       "You spotted every difference!",
-      `Score ${state.score.toLocaleString("en-US")} · Best ${bestScore().toLocaleString("en-US")}`,
+      `Score ${state.score.toLocaleString("en-US")} · Best 1,450`,
       "Play again",
       () => restartAll()
     );
