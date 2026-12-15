@@ -94,7 +94,7 @@ function setMessage(text, bad = false) {
 
 function buildPills() {
   el.roundPills.innerHTML = ROUNDS
-    .map((r, i) => `<span class="pill">${i + 1}. ${PILL_SHORT[i]} · ${r.count} · ${r.time}s</span>`)
+    .map((r, i) => `<span class="pill">${i + 1}. ${PILL_SHORT[i]} · ${r.count}</span>`)
     .join("");
 }
 
@@ -162,24 +162,27 @@ function spawnConfetti() {
 
 function drawFoundMarker(ctx, x, y) {
   ctx.save();
-  // Big gold ring (r46) with a dark edge and a mint inner ring, so it reads
-  // at contact-sheet size on any scene colour.
-  ctx.strokeStyle = "rgba(20,14,2,0.92)"; ctx.lineWidth = 12;
-  ctx.beginPath(); ctx.arc(x, y, 46, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = "#f5b82e"; ctx.lineWidth = 8;
-  ctx.beginPath(); ctx.arc(x, y, 46, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = "#7dffc4"; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.arc(x, y, 36, 0, Math.PI * 2); ctx.stroke();
-  // Green check badge (r26) at the ring's top-right.
-  const bx = x + 33, by = y - 33;
+  // Translucent gold ring (r27) with a thin mint inner ring: the changed
+  // object stays visible inside the ring instead of being occluded by it.
+  ctx.globalAlpha = 0.55;
+  ctx.strokeStyle = "#141a10"; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.arc(x, y, 27, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = "#f5b82e"; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(x, y, 27, 0, Math.PI * 2); ctx.stroke();
+  ctx.globalAlpha = 0.8;
+  ctx.strokeStyle = "#7dffc4"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(x, y, 21, 0, Math.PI * 2); ctx.stroke();
+  // Green check badge (r16) OUTSIDE the ring, upper-right.
+  ctx.globalAlpha = 1;
+  const bx = x + 30, by = y - 30;
   ctx.fillStyle = "rgba(20,14,2,0.92)";
-  ctx.beginPath(); ctx.arc(bx, by, 29, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(bx, by, 18.5, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = "#3cb85e";
-  ctx.beginPath(); ctx.arc(bx, by, 26, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(bx, by, 16, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 30px sans-serif";
+  ctx.font = "bold 19px sans-serif";
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText("✓", bx, by + 2);
+  ctx.fillText("✓", bx, by + 1);
   ctx.restore();
 }
 
@@ -243,7 +246,7 @@ function drawEffects(ctx, side, now) {
     const d = state.diffs[state.hintIndex];
     if (d) {
       const pulse = 0.5 + 0.5 * Math.sin(now / 150);
-      const r1 = 30 + pulse * 7, r2 = 46 + pulse * 9;
+      const r1 = 24 + pulse * 6, r2 = 36 + pulse * 8;
       ctx.save();
       ctx.setLineDash([12, 8]);
       ctx.lineDashOffset = -(now / 40) % 20;
@@ -466,6 +469,9 @@ function applyShot(mode) {
 
   if (mode === "start") {
     setMessage("Five things changed between the two scenes. Click one in either picture.");
+  } else if (mode === "cover") {
+    mark(2);
+    setMessage(`✓ ${state.diffs[1].label} — 3 to go`);
   } else if (mode === "play") {
     startRound(3);
     state.score = 0;
@@ -474,20 +480,22 @@ function applyShot(mode) {
     state.deadline = performance.now() + 41 * 1000;
     setMessage(`✓ ${state.diffs[7].label} — ${state.diffs.length - 8} to go`);
   } else if (mode === "hint") {
-    startRound(2);
+    startRound(5);
     state.score = 0;
-    mark(3);
-    state.timeLeft = 45;
-    state.deadline = performance.now() + 45 * 1000;
+    mark(4);
+    state.hintsLeft = 2;
+    state.score = Math.max(0, state.score - 30);
+    state.timeLeft = 52;
+    state.deadline = performance.now() + 52 * 1000;
     showHintPulse(firstUnfound(), Infinity);
     setMessage("A hint rings the spot in cyan — click inside it.");
   } else if (mode === "late") {
-    startRound(5);
+    startRound(4);
     state.score = 0;
-    mark(13);
+    mark(11);
     state.timeLeft = 9;
     state.deadline = performance.now() + 9 * 1000;
-    setMessage(`✓ ${state.diffs[12].label} — 2 to go`);
+    setMessage(`✓ ${state.diffs[10].label} — 2 to go`);
   } else if (mode === "garden") {
     startRound(1);
     state.score = 0;

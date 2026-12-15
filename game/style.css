@@ -15,11 +15,11 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .hud,.foot{flex:none}
 .hud{display:flex;align-items:center;gap:18px;flex-wrap:wrap;
   background:linear-gradient(180deg,#182639,#131e2e);border:1px solid var(--line);
-  border-radius:14px;padding:10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  border-radius:14px;padding:8px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .brand h1{font-size:19px;margin:0;letter-spacing:.02em;white-space:nowrap}
 .rounds{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
-.pill{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);
-  border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.pill{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);
+  border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap}
 .pill.on{color:#141a26;background:var(--amber);border-color:var(--amber);font-weight:700}
 .pill.done{color:var(--good);border-color:#2c5a44}
 .meter{min-width:170px;flex:1}

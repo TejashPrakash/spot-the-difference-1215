@@ -1,6 +1,6 @@
 // Screenshot states: ?shot=<mode> freezes the countdown at a chosen, readable
 // moment so screenshots are real renders of the game's own code mid-play.
-export const SHOT_MODES = ["start", "play", "hint", "late", "clear", "done", "garden"];
+export const SHOT_MODES = ["start", "play", "hint", "late", "clear", "done", "garden", "cover"];
 
 export function parseShot(search) {
   const query = search !== undefined

@@ -6,9 +6,12 @@
 
 Spot the Difference is a browser game: two procedurally drawn scenes sit side by side,
 and the changes hiding in the right-hand scene must be clicked in either picture.
-Three scored rounds — Harbor Market (5 differences), Garden Festival (7) and
-Night Workshop (9) — with 90 seconds per scene, −3 seconds for a wrong click,
-and 3 hints per round that ring a hiding spot for a small score cost.
+Six scored rounds — Harbor Market (5 differences), Garden Festival (7),
+Night Workshop (9), Sky Pier Sunset (11), Mountain Village (13) and
+Neon Rain Street (15), 60 differences in all — with 90/75/60/60/75/90 seconds
+per scene, −3 seconds for a wrong click, 3 hints per round that ring a hiding
+spot for a small score cost, and streak bonuses: consecutive finds multiply
+their points up to x3 until a wrong click breaks the streak.
 All sound is synthesized live with WebAudio (no audio assets, no network).
 Scenes and differences are generated from fixed seeds, so every round is fair
 and exactly reproducible.

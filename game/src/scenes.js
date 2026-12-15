@@ -62,7 +62,7 @@ function harborElements(rng, gy) {
   add("skyline", 560, gy - 138, { color: "#8fb6d9", noJitter: true });
   add("boat", 215, gy - 52, { s: 2.1, color2: "#ffffff" });
   add("boat", 885, gy - 66, { s: 1.8, color: "#2e6b8a", color2: "#ffd94d", flip: -1 });
-  add("kite", 965, 330, { s: 1.9, color2: "#ffffff" });
+  add("person", 835, gy + 200, { s: 1.9, flip: -1, color2: C() });
   add("lantern", 360, 270, { s: 1.9, lit: false });
   add("lantern", 765, 255, { s: 1.7, lit: false });
   add("stall", 265, gy + 160, { s: 2.3, color2: "#ffffff" });
@@ -117,7 +117,7 @@ function gardenElements(rng, gy) {
   add("flowers", 905, gy + 222, { s: 1.9, n: 7 });
   add("blanket", 432, gy + 240, { s: 2.2, color2: "#ffffff" });
   add("person", 478, gy + 248, { s: 2, color2: C() });
-  add("person", 758, gy + 254, { s: 1.9, flip: -1, color2: C() });
+  add("sign", 758, gy + 240, { s: 2, color2: "#4a3550", lit: true });
   add("cat", 558, gy + 262, { s: 2, color: "#5a4632", flip: -1 });
   add("lamp", 92, gy + 208, { s: 2, color: "#ffd166", lit: true, noJitter: true });
   return out;
@@ -154,8 +154,8 @@ function workshopElements(rng, gy) {
   add("barrel", 902, gy + 204, { s: 1.9, n: 1 });
   add("person", 382, gy + 196, { s: 2, color2: "#1c1f26" });
   add("person", 742, gy + 202, { s: 1.9, flip: -1, color2: "#1c1f26" });
-  add("cat", 472, gy + 194, { s: 2, color: "#23262f" });
-  add("cat", 982, gy + 190, { s: 1.9, color: "#323642", flip: -1 });
+  add("barrel", 472, gy + 194, { s: 2, color: "#7a5c3e", n: 2 });
+  add("crateStack", 982, gy + 190, { s: 1.9, color: "#7a5c3e", n: 2 });
   add("bush", 1052, gy + 152, { s: 1.9, color: "#2c4a3a" });
   add("flowers", 562, gy + 182, { s: 1.9, color: "#ef476f", n: 6 });
   return out;
@@ -200,7 +200,7 @@ function skyPierElements(rng, gy) {
   add("bush", 770, gy + 150, { s: 1.9, color: "#3f7d3a" });
   add("person", 545, gy + 188, { s: 2.1, color2: C() });
   add("person", 735, gy + 194, { s: 1.95, flip: -1, color2: C() });
-  add("cat", 345, gy + 168, { s: 2, color: "#3a3f4a" });
+  add("person", 345, gy + 168, { s: 2, color2: C() });
   add("flowers", 600, gy + 158, { s: 2, n: 8 });
   return out;
 }
@@ -224,7 +224,7 @@ function mountainElements(rng, gy) {
   add("hill", 855, gy - 18, { s: 3.0, color: "#4d7c47", noJitter: true });
   add("bunting", 560, 160, { s: 2.6, color: "#2e8b57", color2: "#ffffff", noJitter: true });
   add("balloon", 300, 285, { s: 1.9, color2: "#ffffff" });
-  add("kite", 660, 235, { s: 1.9, color2: "#ffffff" });
+  add("lantern", 660, 235, { s: 1.9, color: "#ffca6a", lit: true });
   add("tree", 145, gy + 125, { s: 2.4, color: "#3f7d3a", color2: "#ffb84d", n: 5 });
   add("tree", 435, gy + 100, { s: 2.1, color: "#4c8a42", color2: "#ff8fab", n: 6 });
   add("tree", 705, gy + 135, { s: 2.3, color: "#3f7d3a", color2: "#ffb84d", n: 4, flip: -1 });
@@ -242,8 +242,8 @@ function mountainElements(rng, gy) {
   add("flowers", 560, gy + 195, { s: 2, n: 9 });
   add("flowers", 880, gy + 205, { s: 1.9, n: 7 });
   add("person", 385, gy + 200, { s: 2, color2: C() });
-  add("person", 760, gy + 205, { s: 1.9, flip: -1, color2: C() });
-  add("cat", 615, gy + 205, { s: 2, color: "#5a4632", flip: -1 });
+  add("bush", 760, gy + 205, { s: 1.9, color: "#356b31" });
+  add("flowers", 615, gy + 195, { s: 2, n: 7 });
   add("barrel", 505, gy + 205, { s: 2, n: 2 });
   add("crateStack", 935, gy + 198, { s: 2, color: "#8a5a33", n: 3 });
   return out;
@@ -280,6 +280,7 @@ function neonElements(rng, gy) {
   add("barrel", 850, gy + 192, { s: 1.9, color: "#ff4fd8", n: 1 });
   add("person", 385, gy + 195, { s: 2, color2: "#14142c" });
   add("person", 745, gy + 200, { s: 1.9, flip: -1, color2: "#14142c" });
+  add("person", 555, gy + 200, { s: 1.85, flip: -1, color2: "#14142c" });
   add("cat", 495, gy + 180, { s: 2, color: "#1c1f26" });
   add("cat", 968, gy + 175, { s: 1.9, color: "#2c2f38", flip: -1 });
   add("bush", 95, gy + 150, { s: 1.9, color: "#24403a" });
