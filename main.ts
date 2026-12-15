@@ -1,0 +1,35 @@
+// Spot the Difference entry program (Node standard library only). Hands in
+// the game in game/: copies game/ and screenshots/ beside this file to the
+// output directory (MAKEFUN_OUTPUT_DIR, or /output in the grader) and writes
+// dossier.json last, built by the vendored make.fun library. Serve locally
+// with `node serve.ts`, then open http://127.0.0.1:8099.
+import { cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildDossier } from "./vendor/makefun-game.ts";
+
+const here = fileURLToPath(new URL(".", import.meta.url));
+const out = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+
+mkdirSync(out, { recursive: true });
+cpSync(join(here, "game"), join(out, "game"), { recursive: true });
+if (existsSync(join(here, "screenshots"))) {
+  cpSync(join(here, "screenshots"), join(out, "screenshots"), { recursive: true });
+}
+
+// The scorer's caps: only text_max_bytes shapes the bytes; the others refuse
+// an entry the scorer would refuse.
+const caps = {
+  text_max_bytes: 163840,
+  screenshots: { max: 4, max_bytes: 262144 },
+  game_max_files: 993,
+  game_max_bytes: 50331648,
+  game_path_max_bytes: 1000,
+};
+
+try {
+  writeFileSync(join(out, "dossier.json"), buildDossier(out, caps));
+} catch (err) {
+  console.error(`main.ts: no dossier.json written: ${(err as Error).message}`);
+  process.exitCode = 1;
+}

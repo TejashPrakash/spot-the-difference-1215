@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spot the Difference</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="hud">
+    <div class="brand">
+      <h1>Spot the Difference</h1>
+      <div class="rounds" id="roundPills" aria-label="rounds"></div>
+    </div>
+    <div class="meter">
+      <div class="meterTop"><span id="timerLabel">1:30</span><span class="meterName">time left</span></div>
+      <div class="bar"><div id="timeBar"></div></div>
+    </div>
+    <div class="meter">
+      <div class="meterTop"><span id="foundCount">5 LEFT</span></div>
+      <div class="bar amber"><div id="foundBar"></div></div>
+    </div>
+    <div class="scoreBox">
+      <div class="scoreVal" id="scoreVal">0</div>
+      <div class="meterName">score</div>
+    </div>
+    <div class="controls">
+      <button id="hintBtn" type="button">Hint <span id="hintLeft">3</span></button>
+      <button id="soundBtn" type="button">Sound on</button>
+      <button id="restartBtn" type="button">Restart</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <section class="panel" id="panelA">
+      <div class="tag">LEFT</div>
+      <canvas id="canvasA" width="1120" height="840" aria-label="left scene"></canvas>
+    </section>
+    <section class="panel" id="panelB">
+      <div class="tag">RIGHT</div>
+      <canvas id="canvasB" width="1120" height="840" aria-label="right scene"></canvas>
+    </section>
+    <div class="banner hidden" id="banner">
+      <h2 id="bannerTitle">Round clear!</h2>
+      <p id="bannerText"></p>
+      <button id="bannerBtn" type="button">Next scene</button>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div id="message" class="message">Five things changed between the two scenes. Click one in either picture.</div>
+    <div class="keys">Click a difference in either scene · H hint · M sound · R restart · wrong click −3s</div>
+  </footer>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
