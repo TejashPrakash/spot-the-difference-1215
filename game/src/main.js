@@ -438,6 +438,13 @@ function applyShot(mode) {
     state.timeLeft = 7;
     state.deadline = performance.now() + 7 * 1000;
     setMessage(`✓ ${state.diffs[state.diffs.length - 3].label} — 2 to go`);
+  } else if (mode === "garden") {
+    startRound(1);
+    state.score = 0;
+    mark(5);
+    state.timeLeft = 12;
+    state.deadline = performance.now() + 12 * 1000;
+    setMessage(`✓ ${state.diffs[4].label} — 2 to go`);
   } else if (mode === "clear") {
     mark(state.diffs.length);
     state.timeLeft = 34;

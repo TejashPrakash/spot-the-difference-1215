@@ -33,12 +33,15 @@ export function elementCenter(el) {
   return { x: el.x, y: el.y - (LIFT[el.kind] ?? 20) * el.s };
 }
 
+// Small diffable elements are drawn bigger so every difference reads at a glance.
+const BIG = { kite: 1.5, bird: 1.5, balloon: 1.5, cat: 1.5, person: 1.5, flowers: 1.45 };
+
 function harborElements(rng, gy) {
   const C = () => pick(rng, HARBOR_COLORS);
   const out = [];
   const add = (kind, x, y, o = {}) => out.push({
     kind, x: x + (o.noJitter ? 0 : randRange(rng, -16, 16)), y: y + (o.noJitter ? 0 : randRange(rng, -8, 8)),
-    s: o.s ?? 2, color: o.color ?? C(), color2: o.color2 ?? "#ffffff",
+    s: (o.s ?? 2) * (BIG[kind] ?? 1), color: o.color ?? C(), color2: o.color2 ?? "#ffffff",
     flip: o.flip ?? 1, lit: o.lit ?? false, n: o.n ?? 3, seed: randInt(rng, 1, 1e9),
   });
   add("sun", 945, 128, { s: 2.2, color: "#ffd94d", noJitter: true });
@@ -68,8 +71,8 @@ function harborElements(rng, gy) {
   add("bush", 765, gy + 158, { s: 1.8, color: "#4d7c47" });
   add("person", 540, gy + 192, { s: 2.1, color2: C() });
   add("person", 725, gy + 198, { s: 1.95, flip: -1, color2: C() });
-  add("cat", 348, gy + 208, { s: 2, color: "#3a3f4a" });
-  add("flowers", 560, gy + 212, { s: 2, n: 7 });
+  add("cat", 348, gy + 186, { s: 2, color: "#3a3f4a" });
+  add("flowers", 560, gy + 182, { s: 2, n: 7 });
   add("blanket", 915, gy + 205, { s: 2.1, color2: "#ffffff" });
   return out;
 }
@@ -79,7 +82,7 @@ function gardenElements(rng, gy) {
   const out = [];
   const add = (kind, x, y, o = {}) => out.push({
     kind, x: x + (o.noJitter ? 0 : randRange(rng, -16, 16)), y: y + (o.noJitter ? 0 : randRange(rng, -8, 8)),
-    s: o.s ?? 2, color: o.color ?? C(), color2: o.color2 ?? "#ffffff",
+    s: (o.s ?? 2) * (BIG[kind] ?? 1), color: o.color ?? C(), color2: o.color2 ?? "#ffffff",
     flip: o.flip ?? 1, lit: o.lit ?? false, n: o.n ?? 3, seed: randInt(rng, 1, 1e9),
   });
   add("sun", 138, 305, { s: 2.5, color: "#ffb84d", noJitter: true });
@@ -103,9 +106,9 @@ function gardenElements(rng, gy) {
   add("bush", 302, gy + 188, { s: 2, color: "#3f7d3a" });
   add("bush", 690, gy + 200, { s: 1.9, color: "#356b31" });
   add("bush", 1022, gy + 214, { s: 2, color: "#3f7d3a" });
-  add("flowers", 222, gy + 252, { s: 2, n: 8 });
-  add("flowers", 622, gy + 262, { s: 2, n: 9 });
-  add("flowers", 905, gy + 242, { s: 1.9, n: 7 });
+  add("flowers", 222, gy + 232, { s: 2, n: 8 });
+  add("flowers", 622, gy + 242, { s: 2, n: 9 });
+  add("flowers", 905, gy + 222, { s: 1.9, n: 7 });
   add("blanket", 432, gy + 240, { s: 2.2, color2: "#ffffff" });
   add("person", 478, gy + 248, { s: 2, color2: C() });
   add("person", 758, gy + 254, { s: 1.9, flip: -1, color2: C() });
@@ -119,7 +122,7 @@ function workshopElements(rng, gy) {
   const out = [];
   const add = (kind, x, y, o = {}) => out.push({
     kind, x: x + (o.noJitter ? 0 : randRange(rng, -14, 14)), y: y + (o.noJitter ? 0 : randRange(rng, -6, 6)),
-    s: o.s ?? 2, color: o.color ?? C(), color2: o.color2 ?? "#ffffff",
+    s: (o.s ?? 2) * (BIG[kind] ?? 1), color: o.color ?? C(), color2: o.color2 ?? "#ffffff",
     flip: o.flip ?? 1, lit: o.lit ?? false, n: o.n ?? 3, seed: randInt(rng, 1, 1e9),
   });
   add("stars", 560, 0, { color: "#dfe9ff", noJitter: true });
@@ -145,10 +148,10 @@ function workshopElements(rng, gy) {
   add("barrel", 902, gy + 204, { s: 1.9, n: 1 });
   add("person", 382, gy + 196, { s: 2, color2: "#1c1f26" });
   add("person", 742, gy + 202, { s: 1.9, flip: -1, color2: "#1c1f26" });
-  add("cat", 472, gy + 216, { s: 2, color: "#23262f" });
-  add("cat", 982, gy + 212, { s: 1.9, color: "#323642", flip: -1 });
+  add("cat", 472, gy + 194, { s: 2, color: "#23262f" });
+  add("cat", 982, gy + 190, { s: 1.9, color: "#323642", flip: -1 });
   add("bush", 1052, gy + 152, { s: 1.9, color: "#2c4a3a" });
-  add("flowers", 562, gy + 218, { s: 1.9, color: "#ef476f", n: 6 });
+  add("flowers", 562, gy + 182, { s: 1.9, color: "#ef476f", n: 6 });
   return out;
 }
 
@@ -369,13 +372,13 @@ const DRAWERS = {
   },
   flowers(ctx, e) {
     const r = mulberry32(e.seed);
-    ctx.strokeStyle = "#3f7d3a"; ctx.lineWidth = 3;
+    ctx.strokeStyle = "#3f7d3a"; ctx.lineWidth = 3.5;
     for (let i = 0; i < e.n; i++) {
-      const x = e.x + randRange(r, -62, 62) * e.s * 0.55, y = e.y - randRange(r, 10, 28) * e.s * 0.55;
-      const bx = e.x + randRange(r, -55, 55) * e.s * 0.55;
+      const x = e.x + randRange(r, -62, 62) * e.s * 0.72, y = e.y - randRange(r, 10, 28) * e.s * 0.72;
+      const bx = e.x + randRange(r, -55, 55) * e.s * 0.72;
       ctx.beginPath(); ctx.moveTo(bx, e.y); ctx.lineTo(x, y); ctx.stroke();
-      circle(ctx, x, y, 7 * e.s * 0.55, e.color);
-      circle(ctx, x, y, 3 * e.s * 0.55, "#fff3b0");
+      circle(ctx, x, y, 7.5 * e.s * 0.72, e.color);
+      circle(ctx, x, y, 3.2 * e.s * 0.72, "#fff3b0");
     }
   },
   lamp(ctx, e) {

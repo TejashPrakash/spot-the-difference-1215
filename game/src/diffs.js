@@ -147,7 +147,7 @@ function findAddSpot(sceneB, rng, chosenCenters) {
     const skyKind = kind === "bird" || kind === "balloon" || kind === "lantern";
     const x = randRange(rng, 90, 1030);
     const y = skyKind ? randRange(rng, 90, 330) : randRange(rng, 680, 800);
-    const probe = { kind, x, y, s: 1.9 };
+    const probe = { kind, x, y, s: kind === "flowers" ? 2.8 : 1.9 };
     const c = elementCenter(probe);
     if (!inMargins(c)) continue;
     if (existing.some((o) => dist(o, c) < 65)) continue;
@@ -159,7 +159,7 @@ function findAddSpot(sceneB, rng, chosenCenters) {
       : kind === "barrel" ? ["#b07d45", "#7a5c3e"]
       : ["#e4572e", "#5bc0eb", "#ff5d8f"];
     return {
-      kind, x, y, s: randRange(rng, 1.7, 2.1), color: pick(rng, palette),
+      kind, x, y, s: randRange(rng, 1.7, 2.1) * (kind === "bird" || kind === "balloon" || kind === "cat" || kind === "flowers" ? 1.5 : 1), color: pick(rng, palette),
       color2: "#ffffff", flip: rng() < 0.5 ? -1 : 1, lit: kind === "lantern",
       n: kind === "flowers" ? randInt(rng, 6, 9) : kind === "barrel" ? 1 : 3,
       seed: randInt(rng, 1, 1e9),
